@@ -389,17 +389,46 @@ window.ATLAS_CONTENT = {
         "methods"
       ],
       "summary": "Coupled landscape and biological evolution modeling examines how mountain uplift and changing topography can shape biodiversity through time.",
-      "assessmentCitation": {
-        "publisher": "UNEP",
-        "year": 2026,
-        "title": "Mountains in Motion: Global Linkages from Ridge to River",
-        "url": "https://www.grida.no/publications/3014",
-        "pdfUrl": "https://gridarendal-website-live.s3.amazonaws.com/production/documents/%3As_document/2352/original/Mountains_in_motion_LRes.pdf?1773836705=#page=19",
-        "page": 15,
-        "summary": "The assessment cites this study’s finding that mountain building can generate biodiversity in highlands and neighboring basins."
-      },
       "type": "article",
-      "detailPath": "publications/marder-2025-biodiversity.html"
+      "detailPath": "publications/marder-2025-biodiversity.html",
+      "assessmentCitations": [
+        {
+          "publisher": "UNEP",
+          "year": 2026,
+          "title": "Mountains in Motion: Global Linkages from Ridge to River",
+          "url": "https://www.grida.no/publications/3014",
+          "pdfUrl": "https://gridarendal-website-live.s3.amazonaws.com/production/documents/%3As_document/2352/original/Mountains_in_motion_LRes.pdf?1773836705=#page=19",
+          "page": 15,
+          "summary": "The assessment cites this study’s finding that mountain building can generate biodiversity in highlands and neighboring basins.",
+          "id": "unep-mountains-in-motion-2026",
+          "typeLabel": "Assessment citation",
+          "noteLabel": "Cited in a UNEP assessment",
+          "citationLabel": "p. 15",
+          "linkLabel": "Read the citation on p. 15"
+        },
+        {
+          "id": "condesan-mountain-ecosystems-2025",
+          "publisher": "CONDESAN · Zoï Environment Network",
+          "year": 2025,
+          "date": "2025-10",
+          "dateLabel": "October 2025",
+          "typeLabel": "Policy brief citation",
+          "noteLabel": "Cited in a mountain policy brief",
+          "title": "Mountain Ecosystems for a Resilient Future: Policy Pathways under the Conventions on Biological Diversity (CBD) and Climate Change (UNFCCC)",
+          "compactTitle": "Mountain Ecosystems for a Resilient Future",
+          "url": "https://condesan.org/recursos/mountain-ecosystems-for-a-resilient-future-policy-pathways-under-the-conventions-on-biological-diversity-cbd-and-climate-change-unfccc/",
+          "pdfUrl": "https://adaptationataltitude.org/wp-content/uploads/2025/11/Mountains-Biodiversity-Policy-Brief-Extended-version-1.pdf#page=15",
+          "page": 28,
+          "reference": 49,
+          "citationLabel": "ref. 49, p. 28",
+          "linkLabel": "Read reference 49 (p. 28)",
+          "summary": "The extended edition cites this study in its discussion of mountain biodiversity.",
+          "event": {
+            "label": "Presented at COP30 in Belém, November 14, 2025.",
+            "url": "https://condesan.org/2025/12/03/condesan-lidera-la-conexion-cambio-climatico-biodiversidad-en-la-cop30-policy-brief-subraya-la-urgencia-de-un-enfoque-integral-en-las-montanas/"
+          }
+        }
+      ]
     },
     {
       "id": "marder-2025-rockies-awaken",

@@ -216,9 +216,7 @@
     qs('#publication-list').setAttribute('aria-labelledby',tabIds[state.output]);
   }
   function assessmentNote(p) {
-    const a=p.assessmentCitation;
-    if (!a) return '';
-    return `<aside class="assessment-citation" aria-label="Assessment citation"><p class="assessment-label">Cited in a ${escape(a.publisher)} assessment · ${a.year}</p><p><a href="${escape(a.url)}" target="_blank" rel="noopener noreferrer"><em>${escape(a.title)}</em></a> (<a href="${escape(a.pdfUrl)}" target="_blank" rel="noopener noreferrer">p. ${a.page}</a>). ${escape(a.summary)}</p></aside>`;
+    return (p.assessmentCitations||[]).map(a=>`<aside class="assessment-citation" aria-label="${escape(a.typeLabel)}"><p class="assessment-label">${escape(a.noteLabel)} · ${escape(a.dateLabel||String(a.year))}</p><p><a href="${escape(a.url)}" target="_blank" rel="noopener noreferrer"><em>${escape(a.compactTitle||a.title)}</em></a> (<a href="${escape(a.pdfUrl)}" target="_blank" rel="noopener noreferrer">${escape(a.citationLabel)}</a>). ${escape(a.summary)}</p></aside>`).join('');
   }
   function renderPublications() {
     if (!qs('#publication-list')) return;
