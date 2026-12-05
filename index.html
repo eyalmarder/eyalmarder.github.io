@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css?v=e5a4cec2b6"><script src="assets/content.js?v=3cfad9ac1a" defer></script><script src="assets/app.js?v=5bc360df08" defer></script><script src="assets/explorers.js?v=fd97a681e3" defer></script>
+<link rel="stylesheet" href="assets/landscape-lab.css?v=6828616764"><script src="assets/landscape-lab.js?v=528c492f95" defer></script>
 <title>Landscape evolution across scales and planets | Eyal Marder</title></head>
 <body data-root="" data-page="home" id="top"><a class="skip-link" href="#main">Skip to content</a>
 <aside class="sidebar" aria-label="Site navigation">
@@ -37,7 +38,42 @@
     <article class="visual-topic carbon-topic" data-published-source="marder-2026-erodibility-carbon"><a href="research/carbon.html" target="_blank" rel="noopener noreferrer"><div class="visual-topic-image scientific"><img src="assets/published/carbon-modeled-co2.svg" alt="Published model plots of weathering-related carbon dioxide release, uptake, and cumulative net release during landscape adjustment" width="567" height="531" loading="lazy"></div><div class="visual-topic-copy"><div class="visual-topic-heading"><h3>Carbon</h3></div><p>Examining how rock properties and erosion connect to weathering and carbon exchange.</p></div></a><p class="media-credit"><a href="publications/marder-2026-erodibility-carbon.html" target="_blank" rel="noopener noreferrer">Marder et al. · Science Advances, 2026</a><br>© 2026 The Authors; exclusive licensee AAAS · <a href="credits.html#marder-2026-erodibility-carbon">Credits &amp; reuse</a></p></article>
     <article class="visual-topic mars-topic" data-project-visual="mars-boxplots"><a href="projects/marder-mars-network-geometry.html" aria-label="Explore the Mars drainage-network project" target="_blank" rel="noopener noreferrer"><div class="visual-topic-image scientific"><img src="assets/projects/mars-boxplots.png" alt="Boxplots comparing drainage-network geometry in 29 Earth basins and 20 Martian basins, from the manuscript in review" width="1039" height="1400" loading="lazy"></div><div class="visual-topic-copy"><div class="visual-topic-heading"><h3>Mars</h3><span class="research-card-status">In review</span></div><p>Comparing drainage-network geometry to investigate runoff across planetary settings.</p></div></a><p class="media-credit"><a href="projects/marder-mars-network-geometry.html#geometry-comparison" target="_blank" rel="noopener noreferrer">Earth–Mars geometry comparison · Manuscript in review</a><br>© Eyal Marder · <a href="credits.html#mars-selected-results">Figure credit</a></p></article>
   </div>
-  <div class="home-common-thread"><p>One shared question: how does landscape change reshape the movement, storage, and connections of sediment, water, carbon, and organisms?</p><a class="text-link" href="research.html">Explore connections &amp; guided figures</a></div>
+  <div class="home-common-thread"><p>One shared question: how does landscape change reshape the movement, storage, and connections of sediment, water, carbon, and organisms?</p><div><a class="text-link" href="#landscape-lab">Try an interactive landscape</a><br><a class="text-link" href="research.html">Explore connections &amp; guided figures</a></div></div>
+</section>
+
+<section id="landscape-lab" class="section-wrap home-landscape-lab" aria-labelledby="landscape-lab-title">
+  <div id="mountains-life-preview">
+  <div class="ml-heading">
+    <h2 id="landscape-lab-title">Build a mountain. Watch life branch out.</h2>
+    <span class="text-small text-muted">Illustrative sequence · not a model run or predicted species count</span>
+  </div>
+  <svg class="ml-landscape" role="img" aria-labelledby="ml-scene-title ml-scene-description">
+    <title id="ml-scene-title">Mountain building and biodiversity</title>
+    <desc id="ml-scene-description">An illustrative landscape changes with the mountain-building slider. Colored symbols represent populations, which separate as relief develops and spread into nearby lowlands.</desc>
+    <g class="ml-ground"></g>
+    <g class="ml-terrain"></g>
+    <g class="ml-migration"></g>
+  </svg>
+  <div class="ml-region-labels text-small text-muted" aria-hidden="true"><span>Adjacent lowlands</span><span>Mountain range</span><span>Adjacent lowlands</span></div>
+  <div class="ml-control">
+    <div class="ml-control-heading"><label for="ml-uplift">Mountain building &amp; diversification</label><output for="ml-uplift" class="text-muted" id="ml-stage">Local branching</output></div>
+    <input class="form-range" type="range" id="ml-uplift" min="0" max="100" step="1" value="45" aria-describedby="ml-stage-description" aria-valuetext="Local branching" disabled>
+    <div class="ml-scale text-small text-muted"><span>Early</span><span>Later</span></div>
+  </div>
+  <div class="ml-detail" aria-live="polite" aria-atomic="true"><span id="ml-stage-description">Further local isolation produces distinct descendant species.</span></div>
+  <div class="ml-family-heading"><span>Illustrative family tree</span><span class="text-small text-muted">One color per species · related shades share ancestry</span></div>
+  <svg class="ml-family" role="img" aria-labelledby="ml-family-title ml-family-description">
+    <title id="ml-family-title">Successive local speciation</title>
+    <desc id="ml-family-description">Branches connect ancestor and descendant species. Matching colors and symbols identify the same species in the landscape. The number of branches is illustrative.</desc>
+    <g class="ml-branches"></g>
+  </svg>
+  <div class="ml-footer">
+    <span class="text-small text-muted">Symbols and labels also distinguish lineages.</span>
+    <a href="publications/marder-2025-biodiversity.html" target="_blank" rel="noopener noreferrer">Explore the Science study ↗</a>
+  </div>
+</div>
+
+  <noscript><p>Enable JavaScript to explore the landscape, or <a href="publications/marder-2025-biodiversity.html">read the mountain-building and biodiversity study</a>.</p></noscript>
 </section>
 
 <section id="laboratory" class="section-wrap home-lab-preview" aria-labelledby="home-lab-title">

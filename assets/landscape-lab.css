@@ -1,0 +1,34 @@
+#mountains-life-preview { width:100%; color:var(--foreground); }
+  #mountains-life-preview .ml-heading { display:flex; flex-direction:column; gap:calc(var(--font-size-base) * .35); padding-right:90px; }
+  #mountains-life-preview .ml-landscape { display:block; width:100%; overflow:visible; margin-top:calc(var(--font-size-base) * .5); }
+  #mountains-life-preview .ml-region-labels { display:grid; grid-template-columns:1fr 1fr 1fr; gap:calc(var(--font-size-base) * .5); text-align:center; }
+  #mountains-life-preview .ml-control { margin-top:calc(var(--font-size-base) * 1.4); }
+  #mountains-life-preview .ml-control-heading { display:flex; justify-content:space-between; gap:calc(var(--font-size-base) * .75); flex-wrap:wrap; margin-bottom:calc(var(--font-size-base) * .5); }
+  #mountains-life-preview .ml-scale { display:flex; justify-content:space-between; margin-top:calc(var(--font-size-base) * .25); }
+  #mountains-life-preview .ml-detail { margin-top:calc(var(--font-size-base) * 1); min-height:calc(var(--font-size-base) * 3); }
+  #mountains-life-preview .ml-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:calc(var(--font-size-base) * 1); margin-top:calc(var(--font-size-base) * .5); }
+  #mountains-life-preview .ml-family-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:calc(var(--font-size-base) * .5) calc(var(--font-size-base) * 1.5); }
+  #mountains-life-preview .ml-family { display:block; width:100%; height:148px; margin-top:calc(var(--font-size-base) * .5); }
+  #mountains-life-preview .ml-family text { fill:var(--foreground); }
+  @media(max-width:420px) { #mountains-life-preview .ml-heading { padding-right:50px; } }
+
+.home-landscape-lab { padding-top:64px; padding-bottom:64px; border-top:1px solid var(--line); }
+#mountains-life-preview {
+  --foreground:var(--ink); --background:var(--bg); --muted-foreground:var(--muted); --font-size-base:16px;
+  --viz-series-1:#67b9f0; --viz-series-2:#f4ac62; --viz-series-3:#68c8a3;
+  --viz-series-4:#ef7e89; --viz-series-5:#b69ae8; --viz-series-6:#e4ce68;
+  max-width:1000px;
+}
+:root[data-theme=light] #mountains-life-preview {
+  --viz-series-1:#246ba7; --viz-series-2:#b96316; --viz-series-3:#238263;
+  --viz-series-4:#b93d58; --viz-series-5:#8050a4; --viz-series-6:#927511;
+}
+#mountains-life-preview .text-muted { color:var(--muted); }
+#mountains-life-preview .text-small { font-size:.8rem; }
+#mountains-life-preview .ml-heading { padding-right:0; max-width:800px; }
+#mountains-life-preview .ml-family-heading { margin-top:8px; }
+#mountains-life-preview .form-range { display:block; width:100%; height:32px; margin:0; accent-color:var(--accent); cursor:ew-resize; }
+#mountains-life-preview .ml-footer > a { font-size:.875rem; }
+#mountains-life-preview .ml-landscape { min-height:230px; }
+@media (pointer:coarse) { #mountains-life-preview .form-range { height:44px; } }
+@media (max-width:600px) { .home-landscape-lab { padding-top:40px; padding-bottom:40px; } }
