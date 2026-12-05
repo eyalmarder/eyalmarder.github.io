@@ -1,0 +1,5 @@
+/* Homepage paintings have their own visual language and retain the full composition. */
+.home-research .visual-topic .visual-topic-image.home-art {height:auto;aspect-ratio:16/9;padding:0;background:var(--surface);border:1px solid var(--line)}
+.home-research .visual-topic-image.home-art img {width:100%;height:100%;object-fit:cover}
+.home-art-credit {margin:24px 0 0;color:var(--muted);font-size:.8125rem;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.home-research .visual-topic-image.home-art img {transition:none}.home-research .visual-topic:hover .visual-topic-image.home-art img {transform:none}}
