@@ -24,20 +24,48 @@
     ui.openFigure({label:figure.title, figure:{...figure, src:root + figure.src}});
   }
 
-  // The guide surrounds the original artwork; it never changes the figure asset.
+  // Zoom and pan the original image and its guide as a single coordinate system.
   document.addEventListener('atlas:figure-open', event => {
     const {figure, dialog} = event.detail;
     const container = dialog.querySelector('figure');
     const img = container.querySelector('img'), caption = container.querySelector('figcaption');
-    container.replaceChildren(img, caption);
     const guide = figure.guide;
     dialog.classList.toggle('has-figure-guide', Boolean(guide));
-    if (!guide) return;
+    dialog.classList.add('has-figure-viewer');
 
-    const layout = element('div', 'figure-guide-layout');
+    const layout = element('div', 'figure-viewer-layout');
+    const main = element('div', 'figure-viewer-main');
+    const toolbar = element('div', 'figure-viewer-toolbar');
+    toolbar.setAttribute('role', 'group');
+    toolbar.setAttribute('aria-label', 'Figure magnification');
+    const button = (label, action, className = '') => {
+      const node = element('button', 'viewer-button ' + className, label);
+      node.type = 'button'; node.addEventListener('click', action); return node;
+    };
+    const zoomOut = button('−', () => zoom(scale / 1.4));
+    const zoomIn = button('+', () => zoom(scale * 1.4));
+    zoomOut.setAttribute('aria-label', 'Zoom out');
+    zoomIn.setAttribute('aria-label', 'Zoom in');
+    const level = element('output', 'viewer-level', '100%');
+    level.setAttribute('aria-live', 'polite');
+    level.setAttribute('aria-label', 'Magnification relative to fitted figure');
+    const fit = button('Fit figure', () => {setFocus(-1); dialog.scrollTop = 0;});
+    toolbar.append(zoomOut, level, zoomIn, fit);
+
+    const viewport = element('div', 'figure-viewport');
+    viewport.tabIndex = 0;
+    viewport.setAttribute('role', 'region');
+    viewport.setAttribute('aria-label', 'Zoomable figure. Use plus and minus to zoom, arrow keys to pan, and zero to fit.');
+    const stage = element('div', 'figure-pan-stage');
     const artwork = element('div', 'guide-artwork');
-    artwork.style.setProperty('--figure-ratio', String(figure.width / figure.height));
-    artwork.append(img);
+    img.draggable = false;
+    artwork.append(img); stage.append(artwork); viewport.append(stage);
+    const hint = element('p', 'viewer-hint', 'Drag or swipe to pan when enlarged · + / − to zoom · 0 to fit');
+    main.append(toolbar, viewport, hint);
+    layout.append(main);
+
+    let scale = 1, baseW = 0, baseH = 0, offsetX = 0, offsetY = 0, selected = -1;
+    let focusZoom = false, lastWidth = 0, lastHeight = 0;
     const ns = 'http://www.w3.org/2000/svg';
     const overlay = document.createElementNS(ns, 'svg');
     overlay.setAttribute('viewBox', '0 0 100 100');
@@ -46,50 +74,120 @@
     overlay.classList.add('guide-overlay');
     const frames = ['guide-focus-halo', 'guide-focus-frame'].map(className => {
       const rect = document.createElementNS(ns, 'rect');
-      rect.setAttribute('class', className);
-      rect.setAttribute('fill', 'none');
-      rect.setAttribute('vector-effect', 'non-scaling-stroke');
-      overlay.append(rect);
-      return rect;
+      rect.setAttribute('class', className); rect.setAttribute('fill', 'none');
+      rect.setAttribute('vector-effect', 'non-scaling-stroke'); overlay.append(rect); return rect;
     });
-    artwork.append(overlay);
-
-    const aside = element('aside', 'figure-guide');
-    aside.setAttribute('aria-label', 'Guide to the published figure');
-    aside.append(element('p', 'eyebrow', 'Read the figure'));
-    aside.append(element('p', 'guide-question', guide.question));
-    const choices = element('div', 'guide-choices');
-    choices.setAttribute('role', 'group');
-    choices.setAttribute('aria-label', 'Choose a figure focus');
-    const explanation = element('div', 'guide-explanation');
-    explanation.setAttribute('aria-live', 'polite');
-    explanation.setAttribute('aria-atomic', 'true');
-    const heading = element('h3'), text = element('p');
-    explanation.append(heading, text);
+    overlay.hidden = true; overlay.setAttribute('hidden', ''); artwork.append(overlay);
+    let choices, explanation, heading, description, detailZoom;
     const buttons = [];
-    const setFocus = index => {
-      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i - 1 === index)));
-      overlay.toggleAttribute('hidden', index === -1);
-      explanation.hidden = index === -1;
-      if (index !== -1) {
-        const step = guide.steps[index];
-        heading.textContent = step.title;
-        text.textContent = step.text;
-        frames.forEach(rect => ['x','y','width','height'].forEach((attr, i) => rect.setAttribute(attr, String(step.focus[i]))));
-      }
-    };
-    ['Whole figure', ...guide.steps.map(step => step.label)].forEach((label, i) => {
-      const button = element('button', 'guide-choice', label);
-      button.type = 'button';
-      button.addEventListener('click', () => setFocus(i - 1));
-      choices.append(button);
-      buttons.push(button);
-    });
-    aside.append(choices, explanation);
-    layout.append(artwork, aside);
+    if (guide) {
+      const aside = element('details', 'figure-guide viewer-guide');
+      aside.open = !matchMedia('(max-width: 760px)').matches;
+      aside.append(element('summary', '', 'Read the figure'));
+      aside.append(element('p', 'guide-question', guide.question));
+      choices = element('div', 'guide-choices');
+      choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', 'Choose a figure focus');
+      explanation = element('div', 'guide-explanation');
+      explanation.setAttribute('aria-live', 'polite'); explanation.setAttribute('aria-atomic', 'true');
+      heading = element('h3'); description = element('p');
+      explanation.append(heading, description);
+      ['Whole figure', ...guide.steps.map(step => step.label)].forEach((label, i) => {
+        const choice = button(label, () => setFocus(i - 1), 'guide-choice');
+        choices.append(choice); buttons.push(choice);
+      });
+      detailZoom = button('Zoom to this detail', () => {
+        focusZoom = true; zoomToFocus();
+        dialog.scrollTop = 0;
+      }, 'viewer-detail-zoom');
+      detailZoom.hidden = true;
+      aside.append(choices, explanation, detailZoom);
+      layout.append(aside);
+    }
     container.replaceChildren(layout, caption);
-    setFocus(0);
+
+    function paint() {
+      const vw = viewport.clientWidth, vh = viewport.clientHeight;
+      const aw = baseW * scale, ah = baseH * scale;
+      const sw = Math.max(vw, aw + 24), sh = Math.max(vh, ah + 24);
+      stage.style.width = sw + 'px'; stage.style.height = sh + 'px';
+      offsetX = (sw - aw) / 2; offsetY = (sh - ah) / 2;
+      Object.assign(artwork.style, {width:aw+'px', height:ah+'px', left:offsetX+'px', top:offsetY+'px'});
+      level.textContent = Math.round(scale * 100) + '%';
+      zoomOut.disabled = scale <= 1.001; zoomIn.disabled = scale >= 7.999;
+      viewport.classList.toggle('is-enlarged', scale > 1.001);
+    }
+    function zoom(next, anchor) {
+      if (!baseW) return;
+      const at = anchor || {x:viewport.clientWidth/2, y:viewport.clientHeight/2};
+      const x = (viewport.scrollLeft + at.x - offsetX) / scale;
+      const y = (viewport.scrollTop + at.y - offsetY) / scale;
+      scale = Math.max(1, Math.min(8, next)); focusZoom = false; paint();
+      viewport.scrollLeft = x * scale + offsetX - at.x;
+      viewport.scrollTop = y * scale + offsetY - at.y;
+    }
+    function fitFigure() {
+      scale = 1; focusZoom = false; paint(); viewport.scrollLeft = 0; viewport.scrollTop = 0;
+    }
+    function zoomToFocus() {
+      if (selected < 0 || !baseW) return;
+      const [x, y, w, h] = guide.steps[selected].focus;
+      scale = Math.max(1.6, Math.min(8, .85 * Math.min(viewport.clientWidth/(baseW*w/100), viewport.clientHeight/(baseH*h/100))));
+      paint();
+      viewport.scrollLeft = offsetX + baseW * scale * (x + w/2) / 100 - viewport.clientWidth/2;
+      viewport.scrollTop = offsetY + baseH * scale * (y + h/2) / 100 - viewport.clientHeight/2;
+    }
+    function setFocus(index) {
+      selected = index; fitFigure();
+      buttons.forEach((b,i) => b.setAttribute('aria-pressed', String(i - 1 === index)));
+      overlay.toggleAttribute('hidden', index < 0);
+      if (!guide) return;
+      explanation.hidden = index < 0; detailZoom.hidden = index < 0;
+      if (index < 0) return;
+      const step = guide.steps[index];
+      heading.textContent = step.title; description.textContent = step.text;
+      frames.forEach(rect => ['x','y','width','height'].forEach((attr,i) => rect.setAttribute(attr, String(step.focus[i]))));
+    }
+    function measure() {
+      if (!dialog.open) return;
+      const vw = viewport.clientWidth, vh = viewport.clientHeight;
+      const iw = figure.width || img.naturalWidth, ih = figure.height || img.naturalHeight;
+      if (!vw || !vh || !iw || !ih || (vw === lastWidth && vh === lastHeight && baseW)) return;
+      const cx = baseW ? (viewport.scrollLeft + lastWidth/2 - offsetX) / (baseW * scale) : .5;
+      const cy = baseH ? (viewport.scrollTop + lastHeight/2 - offsetY) / (baseH * scale) : .5;
+      const f = Math.min((vw - 24)/iw, (vh - 24)/ih);
+      baseW = iw * f; baseH = ih * f; lastWidth = vw; lastHeight = vh;
+      paint();
+      if (focusZoom) zoomToFocus();
+      else {viewport.scrollLeft = offsetX + cx*baseW*scale - vw/2; viewport.scrollTop = offsetY + cy*baseH*scale - vh/2;}
+    }
+    viewport.addEventListener('keydown', event => {
+      if (['+', '=', '-', '0', 'Home'].includes(event.key)) {
+        event.preventDefault();
+        if (event.key === '0' || event.key === 'Home') setFocus(-1);
+        else zoom(scale * (event.key === '-' ? 1/1.4 : 1.4));
+      }
+    });
+    let drag;
+    viewport.addEventListener('pointerdown', event => {
+      // Touch uses native scrolling; mouse and pen gain grab-to-pan.
+      if (event.pointerType === 'touch' || event.button !== 0 || scale <= 1) return;
+      drag = {x:event.clientX, y:event.clientY, left:viewport.scrollLeft, top:viewport.scrollTop};
+      focusZoom = false; viewport.setPointerCapture(event.pointerId); viewport.classList.add('is-dragging');
+      event.preventDefault(); viewport.focus({preventScroll:true});
+    });
+    viewport.addEventListener('pointermove', event => {
+      if (!drag) return;
+      viewport.scrollLeft = drag.left + drag.x - event.clientX;
+      viewport.scrollTop = drag.top + drag.y - event.clientY;
+    });
+    viewport.addEventListener('lostpointercapture', () => {drag = null; viewport.classList.remove('is-dragging');});
+    const resize = new ResizeObserver(measure); resize.observe(viewport);
+    img.addEventListener('load', measure, {once:true});
+    dialog.addEventListener('close', () => resize.disconnect(), {once:true});
+    setFocus(-1);
+    requestAnimationFrame(measure);
   });
+
 
   const diagram = document.querySelector('.atlas-diagram');
   const panel = document.querySelector('#atlas-connections');

@@ -149,11 +149,27 @@
     return {h,g};
   }
 
+  function stageControls(root, labels, values, select) {
+    const nav=document.createElement('div');
+    nav.className='interaction-stages'+(labels.length===2?' two-stages':'');
+    nav.setAttribute('role','group');nav.setAttribute('aria-label','Jump to an illustrative stage');
+    const buttons=labels.map((label,i)=>{
+      const button=document.createElement('button');button.type='button';
+      const number=document.createElement('span');number.className='stage-number';number.textContent=String(i+1).padStart(2,'0');number.setAttribute('aria-hidden','true');
+      const name=document.createElement('span');name.textContent=label;
+      button.append(number,name);button.setAttribute('aria-pressed','false');
+      button.addEventListener('click',()=>select(values[i]));nav.append(button);return button;
+    });
+    root.querySelector('.ri-label-row').before(nav);
+    return index=>buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+  }
+
   function initializeColorado(root) {
     const svg=root.querySelector('.ri-scene'),input=root.querySelector('input');
     const output=root.querySelector('output'),detail=root.querySelector('.ri-detail');
     const play=root.querySelector('[data-play]'),modes=root.querySelectorAll('[data-uplift-mode]');
     let width=0,time=Number(input.value),mode='migrate',playing=false,frame=0,lastTick=0;
+    const markStage=stageControls(root,['Uplift begins','River starts adjusting','Terraces record deformation','Older surfaces preserve the history'],[0,35,60,100],value=>{pause();time=value;update();});
     function draw() {
       if(!width)return;
       const {h,g}=drawColorado(width,time,mode);
@@ -162,6 +178,7 @@
     }
     function update() {
       const stage=time<20?'Uplift begins':time<50?'River starts adjusting':time<75?'Terraces record deformation':'Older surfaces preserve the history';
+      markStage(time<20?0:time<50?1:time<75?2:3);
       if(output.textContent!==stage)output.textContent=stage;
       input.value=String(Math.round(time));input.setAttribute('aria-valuetext',stage);
       const message=time<20?'Broad uplift begins to change the river gradient.':'The river incises while older terrace remnants move with the uplifting rock.';
@@ -216,6 +233,7 @@
     if(key==='colorado'){initializeColorado(root);return;}
     const input=root.querySelector('input'),output=root.querySelector('output'),detail=root.querySelector('.ri-detail');
     let width=0,shown=Number(input.value),frame=0;
+    const markStage=key==='river'?stageControls(root,['Before rejuvenation','Knickpoint migrating upstream'],[0,80],value=>{input.value=String(value);update(value,true);}):null;
     function draw(n) {
       if(!width)return;
       const {h,g}=key==='rock'?drawRocks(width,n):key==='climate'?drawClimate(width,n):drawRiver(width,n);
@@ -226,6 +244,7 @@
       const value=Math.max(0,Math.min(100,Number(next)));
       if(!Number.isFinite(value))return;
       const stage=key==='rock'?(value===0?'Initial landscape':'Erosion progresses'):key==='climate'?(value<30?'Drier climate':value>70?'Wetter / more humid':'Intermediate climate'):(value===0?'Before rejuvenation':'Knickpoint migrating upstream');
+      if(markStage)markStage(value===0?0:1);
       output.textContent=stage;input.setAttribute('aria-valuetext',stage);
       const text=key==='rock'?(value===0?'Contrasting starting slopes and rock strength.':'Gentle shale terrain loses more material in this illustration.'):key==='climate'?'Wetter settings can sustain the same erosion rate with lower river relief.':(value===0?'A gentler river profile precedes renewed incision.':'A gentler upland remains above a steeper, incising reach.');
       if(detail.textContent!==text)detail.textContent=text;

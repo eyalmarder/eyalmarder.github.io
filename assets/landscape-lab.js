@@ -25,6 +25,15 @@
   let value = 45, displayed = 45, width = 0, height = 0, frame = 0, lastStage = -1;
   const clamp = n => Math.min(100, Math.max(0, Number(n)));
   const stageIndex = n => n < 20 ? 0 : n < 38 ? 1 : n < 90 ? 2 : 3;
+  const nav=document.createElement('div');nav.className='interaction-stages';
+  nav.setAttribute('role','group');nav.setAttribute('aria-label','Jump to a diversification stage');
+  const stageButtons=stages.map(([name],i)=>{
+    const button=document.createElement('button');button.type='button';
+    const number=document.createElement('span');number.className='stage-number';number.textContent=String(i+1).padStart(2,'0');number.setAttribute('aria-hidden','true');
+    const label=document.createElement('span');label.textContent=name;button.append(number,label);
+    button.addEventListener('click',()=>setValue([0,28,62,100][i],true));nav.append(button);return button;
+  });
+  root.querySelector('.ml-control').before(nav);
   const node = (tag, attrs) => {
     const el = document.createElementNS(ns, tag);
     for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, val);
@@ -161,6 +170,7 @@
   function updateLabels() {
     const index=stageIndex(value), [name,text]=stages[index];
     stageOutput.textContent=name;
+    stageButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
     slider.setAttribute('aria-valuetext',name);
     if(index!==lastStage) {detail.textContent=text;lastStage=index;}
     const active=[...new Set(Array.from({length:8},(_,i)=>speciesAt(i,value)+1))];
