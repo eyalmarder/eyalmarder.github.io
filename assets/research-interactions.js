@@ -65,22 +65,169 @@
     return {h,g};
   }
 
+  const initial=x=>.2+.62*(1-Math.pow(x,.6));
+  // A dimensionless 1-D illustration. Fixed downstream datum and positive incision.
+  // Uplift is an imposed moving or growing forcing; this is not an inversion of field data.
+  function scenario(mode) {
+    const count=81,dx=1/(count-1),dt=.01,base=Array.from({length:count},(_,i)=>initial(i*dx));
+    let river=base.slice(),uplift=base.map(()=>0),terraces=[];
+    const frames=[];
+    for(let step=0;step<=100;step++) {
+      const phase=step/100,center=mode==='migrate'?.35+.48*phase:.72;
+      if(step>0) {
+        const old=river.slice();
+        for(let i=0;i<count;i++) {
+          const x=i*dx,u=.5*(.2+.8*phase)*Math.exp(-Math.pow((x-center)/.55,2))*dt;
+          uplift[i]+=u;
+          if(i<count-1) {
+            const slope=(old[i]-old[i+1])/dx,originalSlope=(base[i]-base[i+1])/dx;
+            const erosion=Math.max(0,.65*Math.pow(.05+.95*x,.45)*(slope-originalSlope))*dt;
+            river[i]=old[i]+u-erosion;
+          }else river[i]=base[i];
+        }
+      }
+      if([20,50,75].includes(step))terraces.push({profile:river.slice(),atUplift:uplift.slice()});
+      frames.push({center,phase,river:river.slice(),surface:base.map((z,i)=>z+uplift[i]),terraces:terraces.map(t=>t.profile.map((z,i)=>z+uplift[i]-t.atUplift[i]))});
+    }
+    return frames;
+  }
+  let upliftScenarios;
+  function drawColorado(w,n,mode) {
+    upliftScenarios ||= {grow:scenario('grow'),migrate:scenario('migrate')};
+    const h=365,l=14,r=w-14,data=upliftScenarios[mode][Math.round(n)],g=[];
+    const at=(i,z)=>[l+(r-l)*i/80,232-z*150];
+    const river=data.river.map((z,i)=>at(i,z)),surface=data.surface.map((z,i)=>at(i,z));
+    g.push(text(l,22,'West'),text(r,22,'East',{'text-anchor':'end'}));
+    g.push(element('polygon',{points:points([...river,[r,326],[l,326]]),fill:'color-mix(in srgb,var(--foreground) 9%,var(--background))'}));
+    if(n>0)g.push(element('polygon',{points:points([...surface,...river.slice().reverse()]),fill:'color-mix(in srgb,var(--viz-series-2) 8%,var(--background))'}));
+    g.push(element('polyline',{points:points(surface),fill:'none',stroke:'var(--muted-foreground)','stroke-width':1.2,'stroke-dasharray':'4 4'}));
+    data.terraces.forEach((zs,k)=>{
+      const segments=k===0?[[12,25],[43,55],[66,77]]:k===1?[[22,32],[52,62],[72,79]]:[[35,45],[60,70]];
+      for(const [a,b] of segments)g.push(element('polyline',{points:points(zs.slice(a,b+1).map((z,j)=>at(a+j,z))),fill:'none',stroke:'var(--viz-series-2)','stroke-width':2.5}));
+    });
+    g.push(element('polyline',{points:points(river),fill:'none',stroke:'var(--viz-series-1)','stroke-width':2.5}));
+    const cx=l+(r-l)*data.center;
+    g.push(element('ellipse',{cx,cy:302,rx:(r-l)*.16,ry:17+data.phase*8,fill:'color-mix(in srgb,var(--viz-series-4) 25%,var(--background))'}));
+    for(let j=0;j<9;j++) {
+      const x=(j+.5)/9,a=(.2+.8*data.phase)*Math.exp(-Math.pow((x-data.center)/.55,2));
+      if(a<.07)continue;
+      const px=l+(r-l)*x,y0=285,y1=y0-a*38;
+      g.push(element('path',{d:`M ${px} ${y0} V ${y1} M ${px-3} ${y1+5} L ${px} ${y1} L ${px+3} ${y1+5}`,fill:'none',stroke:'var(--viz-series-4)','stroke-width':1.3}));
+    }
+    g.push(text(w/2,352,mode==='migrate'?'Migrating uplift driver · schematic':'Growing uplift driver · schematic',{'text-anchor':'middle','class':'text-small'}));
+    // Leaders point to the active river and a terrace at their actual plotted positions.
+    const rp=river[22];g.push(text(l+6,62,'River profile',{'class':'text-small'}));
+    g.push(element('line',{x1:l+45,y1:68,x2:rp[0],y2:rp[1]-6,stroke:'var(--muted-foreground)','stroke-width':1}));
+    if(data.terraces.length) {
+      const p=at(70,data.terraces[0][70]);
+      g.push(text(r,62,'Older terrace',{'text-anchor':'end','class':'text-small'}));
+      g.push(element('line',{x1:r-35,y1:68,x2:p[0],y2:p[1]-6,stroke:'var(--muted-foreground)','stroke-width':1}));
+    }
+    return {h,g};
+  }
+  function drawClimate(w,n) {
+    const h=320,l=18,r=w-18,f=n/100,g=[],reference=[],selected=[];
+    for(let i=0;i<=90;i++) {
+      const x=i/90,shape=1-Math.pow(x,.6),px=l+(r-l)*x;
+      reference.push([px,245-150*shape]);selected.push([px,245-(150-75*f)*shape]);
+    }
+    g.push(text(w/2,25,f<.3?'Drier climate':f>.7?'Wetter / more humid climate':'Intermediate climate',{'text-anchor':'middle'}));
+    // Rain marks indicate only the climate setting, not rainfall measurements.
+    const drops=4+Math.round(f*20);
+    for(let i=0;i<drops;i++) {
+      const x=l+(r-l)*(i+.5)/drops,y=46+(i%3)*8;
+      g.push(element('line',{x1:x,y1:y,x2:x-2,y2:y+8,stroke:'var(--viz-series-1)','stroke-width':1.3}));
+    }
+    g.push(element('polygon',{points:points([...selected,[r,272],[l,272]]),fill:'color-mix(in srgb,var(--foreground) 9%,var(--background))'}));
+    g.push(element('polyline',{points:points(reference),fill:'none',stroke:'var(--muted-foreground)','stroke-width':1.2,'stroke-dasharray':'4 4'}));
+    g.push(element('polyline',{points:points(selected),fill:'none',stroke:'var(--viz-series-1)','stroke-width':2.5}));
+    g.push(text(l,300,'Upstream'),text(r,300,'Downstream',{'text-anchor':'end'}));
+    if(f>.15) {
+      const i=32,p=reference[i],q=selected[i];
+      g.push(element('path',{d:`M ${p[0]} ${p[1]+5} V ${q[1]-5} M ${q[0]-4} ${q[1]-11} L ${q[0]} ${q[1]-5} L ${q[0]+4} ${q[1]-11}`,fill:'none',stroke:'var(--foreground)','stroke-width':1.2}));
+    }
+    return {h,g};
+  }
+
+  function initializeColorado(root) {
+    const svg=root.querySelector('.ri-scene'),input=root.querySelector('input');
+    const output=root.querySelector('output'),detail=root.querySelector('.ri-detail');
+    const play=root.querySelector('[data-play]'),modes=root.querySelectorAll('[data-uplift-mode]');
+    let width=0,time=Number(input.value),mode='migrate',playing=false,frame=0,lastTick=0;
+    function draw() {
+      if(!width)return;
+      const {h,g}=drawColorado(width,time,mode);
+      svg.setAttribute('viewBox',`0 0 ${width} ${h}`);svg.style.height=`${h}px`;
+      svg.querySelector('g').replaceChildren(...g);
+    }
+    function update() {
+      const stage=time<20?'Uplift begins':time<50?'River starts adjusting':time<75?'Terraces record deformation':'Older surfaces preserve the history';
+      if(output.textContent!==stage)output.textContent=stage;
+      input.value=String(Math.round(time));input.setAttribute('aria-valuetext',stage);
+      const message=time<20?'Broad uplift begins to change the river gradient.':'The river incises while older terrace remnants move with the uplifting rock.';
+      if(detail.textContent!==message)detail.textContent=message;
+      draw();
+    }
+    function pause() {
+      playing=false;cancelAnimationFrame(frame);
+      play.textContent=reduced.matches?'Use slider':'Play';play.setAttribute('aria-pressed','false');
+    }
+    function tick(now) {
+      if(!playing)return;
+      if(now-lastTick>80) {
+        time=Math.min(100,time+(now-lastTick)/180);lastTick=now;update();
+        if(time>=100){pause();return;}
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    play.addEventListener('click',()=>{
+      if(playing){pause();return;}
+      if(reduced.matches)return;
+      if(time>=100){time=0;update();}
+      playing=true;lastTick=performance.now();play.textContent='Pause';play.setAttribute('aria-pressed','true');
+      frame=requestAnimationFrame(tick);
+    });
+    input.disabled=false;
+    input.addEventListener('input',()=>{pause();time=Number(input.value);update();});
+    for(const button of modes) {
+      button.disabled=false;
+      button.addEventListener('click',()=>{
+        pause();mode=button.dataset.upliftMode;
+        for(const other of modes)other.setAttribute('aria-pressed',String(other===button));
+        draw();
+      });
+    }
+    function syncReducedMotion(){pause();play.disabled=reduced.matches;}
+    reduced.addEventListener('change',syncReducedMotion);syncReducedMotion();
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+    window.addEventListener('pagehide',pause);
+    if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+      if(!entries[0].isIntersecting)pause();
+    }).observe(root);
+    new ResizeObserver(entries=>{
+      const next=entries[0].contentRect.width;
+      if(next>0&&Math.abs(width-next)>1){width=next;draw();}
+    }).observe(svg);
+    update();
+  }
+
   function initialize(root) {
     const key=root.dataset.researchInteraction,svg=root.querySelector('.ri-scene');
+    if(key==='colorado'){initializeColorado(root);return;}
     const input=root.querySelector('input'),output=root.querySelector('output'),detail=root.querySelector('.ri-detail');
     let width=0,shown=Number(input.value),frame=0;
     function draw(n) {
       if(!width)return;
-      const {h,g}=key==='rock'?drawRocks(width,n):drawRiver(width,n);
+      const {h,g}=key==='rock'?drawRocks(width,n):key==='climate'?drawClimate(width,n):drawRiver(width,n);
       svg.setAttribute('viewBox',`0 0 ${width} ${h}`);svg.style.height=`${h}px`;
       svg.querySelector('g').replaceChildren(...g);
     }
     function update(next,animate=false) {
       const value=Math.max(0,Math.min(100,Number(next)));
       if(!Number.isFinite(value))return;
-      const stage=key==='rock'?(value===0?'Initial landscape':'Erosion progresses'):(value===0?'Before rejuvenation':'Knickpoint migrating upstream');
+      const stage=key==='rock'?(value===0?'Initial landscape':'Erosion progresses'):key==='climate'?(value<30?'Drier climate':value>70?'Wetter / more humid':'Intermediate climate'):(value===0?'Before rejuvenation':'Knickpoint migrating upstream');
       output.textContent=stage;input.setAttribute('aria-valuetext',stage);
-      const text=key==='rock'?(value===0?'Contrasting starting slopes and rock strength.':'Gentle shale terrain loses more material in this illustration.'):(value===0?'A gentler river profile precedes renewed incision.':'A gentler upland remains above a steeper, incising reach.');
+      const text=key==='rock'?(value===0?'Contrasting starting slopes and rock strength.':'Gentle shale terrain loses more material in this illustration.'):key==='climate'?'Wetter settings can sustain the same erosion rate with lower river relief.':(value===0?'A gentler river profile precedes renewed incision.':'A gentler upland remains above a steeper, incising reach.');
       if(detail.textContent!==text)detail.textContent=text;
       cancelAnimationFrame(frame);
       if(!animate||reduced.matches){shown=value;draw(shown);return;}

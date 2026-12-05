@@ -1,10 +1,10 @@
 .research-interaction {
   --foreground:var(--ink);--background:var(--bg);--muted-foreground:var(--muted);
-  --viz-series-1:#67b9f0;--viz-series-2:#f4ac62;
+  --viz-series-1:#67b9f0;--viz-series-2:#f4ac62;--viz-series-4:#df91bb;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);
   padding:28px 0;margin:32px 0;max-width:1000px;scroll-margin-top:28px;
 }
-:root[data-theme=light] .research-interaction {--viz-series-1:#246ba7;--viz-series-2:#b96316}
+:root[data-theme=light] .research-interaction {--viz-series-1:#246ba7;--viz-series-2:#b96316;--viz-series-4:#a04d7d}
 .research-interaction > h2,.research-interaction > h3 {font-family:var(--headline);font-size:clamp(1.4rem,2.2vw,2rem);font-weight:500;letter-spacing:-.035em;line-height:1.3;margin:8px 0}
 .research-interaction .ri-note,.research-interaction .ri-scale,.research-interaction .ri-footer {font-size:.8125rem;color:var(--muted)}
 .research-interaction .ri-scene {display:block;width:100%;min-height:285px;margin:16px 0}
@@ -18,5 +18,14 @@
 .research-interaction .ri-detail {margin-top:16px;color:var(--ink);font-size:1rem}
 .research-interaction .ri-footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:12px}
 .research-interaction .ri-footer a {color:var(--ink)}
+.research-interaction .ri-scenarios {display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.research-interaction .ri-scenarios .button[aria-pressed=true] {background:var(--accent-fill);border-color:var(--accent-fill);color:var(--button-ink)}
+.research-interaction .ri-legend {display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.8125rem;margin:12px 0 24px}
+.research-interaction .ri-legend > span {display:flex;align-items:center;gap:7px}
+.research-interaction .ri-key {display:inline-block;width:20px;height:0;border-top:2px solid var(--viz-series-1)}
+.research-interaction .ri-terrace-key {border-color:var(--viz-series-2)}
+.research-interaction .ri-surface-key {border-top:1px dashed var(--muted)}
+.research-interaction .ri-play-row {display:flex;align-items:center;gap:16px}
+.research-interaction .ri-play-row input {flex:1;min-width:0}
 @media(pointer:coarse){.research-interaction .ri-range{height:44px}}
-@media print{.research-interaction .ri-range,.research-interaction .ri-label-row,.research-interaction .ri-scale{display:none}}
+@media print{.research-interaction .ri-range,.research-interaction .ri-label-row,.research-interaction .ri-scale,.research-interaction .ri-scenarios,.research-interaction .ri-play-row{display:none}}
