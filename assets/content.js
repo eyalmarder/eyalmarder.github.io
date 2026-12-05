@@ -1,5 +1,5 @@
 window.ATLAS_CONTENT = {
-  "updated": "2026-11-20",
+  "updated": "2026-12-05",
   "topicOrder": [
     "soil",
     "biology",
@@ -11,13 +11,15 @@ window.ATLAS_CONTENT = {
     "soil": {
       "label": "Soils & surface processes",
       "shortLabel": "Soils",
-      "status": "In preparation",
-      "title": "Tracing soil redistribution in croplands.",
+      "status": "Published & ongoing",
+      "title": "Tracing soil movement and atmospheric inputs.",
       "paragraphs": [
-        "I combine fallout cesium-137, LiDAR topography, and soil-transport modeling to investigate soil redistribution in Midwestern croplands and its relationship with local relief."
+        "I use tracers preserved in soils to investigate movement and atmospheric inputs. Our published East River study uses soil inventories on dated moraines to calibrate meteoric beryllium-10 delivery.",
+        "My ongoing Midwestern cropland work combines fallout cesium-137, LiDAR topography, and soil-transport modeling to investigate redistribution and its relationship with local relief."
       ],
       "methods": [
         "Fallout ¹³⁷Cs",
+        "Meteoric ¹⁰Be",
         "LiDAR",
         "Soil transport models"
       ],
@@ -25,7 +27,7 @@ window.ATLAS_CONTENT = {
         "marder-midwestern-agricultural-erosion",
         "marmolejo-cossio-2026-meteoric-beryllium"
       ],
-      "primary": "marder-midwestern-agricultural-erosion",
+      "primary": "marmolejo-cossio-2026-meteoric-beryllium",
       "connection": "Soil movement links landscape form to the redistribution of sediment and carbon.",
       "featuredProject": "marder-midwestern-agricultural-erosion",
       "projectLinkLabel": "Cs-137 project",
@@ -226,6 +228,11 @@ window.ATLAS_CONTENT = {
       "primary": "marder-2026-erodibility-carbon",
       "figure": {
         "src": "assets/published/carbon-east-river-map.svg",
+        "previewSrc": "assets/published/previews/carbon-east-river-map-900.webp",
+        "previewSrcSet": [
+          {"src": "assets/published/previews/carbon-east-river-map-900.webp", "width": 900},
+          {"src": "assets/published/previews/carbon-east-river-map-1800.webp", "width": 1800}
+        ],
         "title": "Rock type, erosion, and chemical export in East River",
         "alt": "Published geological map of the East River watershed showing rock types, catchment boundaries, erosion and weathering rates, a Colorado locator, and a cross-section.",
         "caption": "Rock types, catchments, and measurements of denudation and chemical weathering in the East River watershed. Rates are in millimeters per year; the A–A′ transect links the map to the geological cross-section.",
@@ -337,7 +344,8 @@ window.ATLAS_CONTENT = {
       ],
       "summary": "Erosion measurements, river chemistry, and landscape models link bedrock erodibility to transient erosion and modeled CO₂ release from inorganic weathering in Colorado’s East River watershed.",
       "type": "article",
-      "detailPath": "publications/marder-2026-erodibility-carbon.html"
+      "detailPath": "publications/marder-2026-erodibility-carbon.html",
+      "datasetId": "marder-2026-east-river-data"
     },
     {
       "id": "marmolejo-cossio-2026-meteoric-beryllium",
@@ -364,7 +372,8 @@ window.ATLAS_CONTENT = {
       ],
       "summary": "Soil inventories on dated moraines calibrate how atmospheric beryllium-10 reaches mountain soils, improving its use as a tracer of surface processes in quartz-poor landscapes.",
       "type": "article",
-      "detailPath": "publications/marmolejo-cossio-2026-meteoric-beryllium.html"
+      "detailPath": "publications/marmolejo-cossio-2026-meteoric-beryllium.html",
+      "datasetId": "marmolejo-cossio-2026-calibration-data"
     },
     {
       "id": "marder-2025-biodiversity",
@@ -552,7 +561,9 @@ window.ATLAS_CONTENT = {
         "methods"
       ],
       "type": "dataset",
-      "detailPath": "data/slosson-2026-pikes-peak-data.html"
+      "detailPath": "data/slosson-2026-pikes-peak-data.html",
+      "displayTitle": "Pikes Peak climate and denudation data",
+      "studyId": "slosson-pikes-peak-denudation"
     },
     {
       "id": "marder-2026-east-river-data",
@@ -578,7 +589,9 @@ window.ATLAS_CONTENT = {
         "methods"
       ],
       "type": "dataset",
-      "detailPath": "data/marder-2026-east-river-data.html"
+      "detailPath": "data/marder-2026-east-river-data.html",
+      "displayTitle": "East River erosion and carbon data",
+      "studyId": "marder-2026-erodibility-carbon"
     },
     {
       "id": "marmolejo-cossio-2026-calibration-data",
@@ -600,7 +613,9 @@ window.ATLAS_CONTENT = {
         "methods"
       ],
       "type": "dataset",
-      "detailPath": "data/marmolejo-cossio-2026-calibration-data.html"
+      "detailPath": "data/marmolejo-cossio-2026-calibration-data.html",
+      "displayTitle": "East River beryllium calibration data",
+      "studyId": "marmolejo-cossio-2026-meteoric-beryllium"
     },
     {
       "id": "marder-martian-routing",
@@ -639,7 +654,9 @@ window.ATLAS_CONTENT = {
       "url": null,
       "type": "progress",
       "detailPath": "projects/slosson-pikes-peak-denudation.html",
-      "summary": "Cosmogenic beryllium-10 measurements, climate records, and terrain analysis investigate how denudation varies with elevation on Pikes Peak."
+      "summary": "Cosmogenic beryllium-10 measurements, climate records, and terrain analysis investigate how denudation varies with elevation on Pikes Peak.",
+      "displayTitle": "How erosion varies with elevation on Pikes Peak",
+      "datasetId": "slosson-2026-pikes-peak-data"
     },
     {
       "id": "marder-midwestern-agricultural-erosion",
@@ -1044,6 +1061,11 @@ window.ATLAS_CONTENT = {
     },
     "carbon-east-river-map": {
       "src": "assets/published/carbon-east-river-map.svg",
+      "previewSrc": "assets/published/previews/carbon-east-river-map-900.webp",
+      "previewSrcSet": [
+        {"src": "assets/published/previews/carbon-east-river-map-900.webp", "width": 900},
+        {"src": "assets/published/previews/carbon-east-river-map-1800.webp", "width": 1800}
+      ],
       "title": "Rock type, erosion, and chemical export in East River",
       "alt": "Published geological map of the East River watershed showing rock types, catchment boundaries, erosion and weathering rates, a Colorado locator, and a cross-section.",
       "caption": "Rock types, catchments, and measurements of denudation and chemical weathering in the East River watershed. Rates are in millimeters per year; the A–A′ transect links the map to the geological cross-section.",
@@ -1156,6 +1178,11 @@ window.ATLAS_CONTENT = {
     },
     "soil-east-river-sites": {
       "src": "assets/published/soil-east-river-sites.svg",
+      "previewSrc": "assets/published/previews/soil-east-river-sites-900.webp",
+      "previewSrcSet": [
+        {"src": "assets/published/previews/soil-east-river-sites-900.webp", "width": 900},
+        {"src": "assets/published/previews/soil-east-river-sites-1800.webp", "width": 1800}
+      ],
       "title": "Soil records across a mountain watershed",
       "alt": "Published satellite map of the East River watershed with five numbered soil-sampling sites, river names, a north arrow, and a kilometer scale.",
       "caption": "Five moraine sites in Colorado’s East River watershed provide soil inventories and age constraints for calibrating atmospheric beryllium-10 delivery. Red diamonds mark the sites; blue lines trace the East and Slate rivers.",

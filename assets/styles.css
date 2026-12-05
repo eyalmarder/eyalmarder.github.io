@@ -819,3 +819,13 @@ dialog::backdrop{background:#07121bcc;backdrop-filter:blur(4px)}
 .image-dialog.project-preview-dialog{width:min(920px,94vw)}
 .image-dialog.project-preview-dialog img{width:auto;max-width:100%}
 .image-dialog.project-preview-dialog figcaption{white-space:pre-line;font-size:.875rem;line-height:1.7}
+
+/* Compact navigation and research summaries reuse the site's existing visual style. */
+.research-nav a{display:inline-flex;align-items:center;min-height:44px}
+.research-project,.research-interaction,.landscape-lab{scroll-margin-top:108px}
+.page-section>.teaching-examples:first-child{margin-top:0;padding-top:0;border-top:0}
+@media(max-width:580px){
+  .publication-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;overflow:visible}
+  .publication-tabs .output-tab{text-align:left;min-height:44px;font-size:.9375rem;padding:10px 0}
+  .research-nav{gap:0 22px}
+}
