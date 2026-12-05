@@ -9,8 +9,8 @@
   const sitePath = path => `${document.body.dataset.root || ''}${path}`;
   const state = {topic:'mountains', output:'article', filter:'all', query:''};
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const outputLabels = {article:'journal article', dataset:'dataset', progress:'ongoing project'};
-  const tabIds = {article:'articles-tab',dataset:'data-tab',progress:'progress-tab'};
+  const outputLabels = {all:'result', article:'journal article', dataset:'dataset', progress:'ongoing project'};
+  const tabIds = {all:'all-outputs-tab',article:'articles-tab',dataset:'data-tab',progress:'progress-tab'};
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -122,17 +122,17 @@
     qsa('[data-line]').forEach(path => path.classList.toggle('selected', path.dataset.line === id));
     const paper=byId.get(topic.primary);
     const project=byId.get(topic.featuredProject);
-    const projectLink=project?`<a class="button primary" href="${sitePath(project.detailPath)}" target="_blank" rel="noopener noreferrer">Explore ${escape(topic.projectLinkLabel)}</a>`:'';
-    const areaLink=`<a class="${project?'text-link':'button primary'}" href="${sitePath(`research/${id}.html`)}" target="_blank" rel="noopener noreferrer">${project?`${escape(topic.shortLabel)} overview`:'Explore research area'}</a>`;
-    const primaryLink=paper && paper.id!==project?.id ? `<a class="text-link" href="${sitePath(paper.detailPath)}" target="_blank" rel="noopener noreferrer">${paper.type==='progress'?'Project overview':'Featured study'}</a>` : '';
+    const projectLink=project?`<a class="text-link" href="${sitePath(project.detailPath)}">${escape(topic.projectLinkLabel)} · ${escape(project.status)}</a>`:'';
+    const areaLink=`<a class="button primary" href="${sitePath(`research/${id}.html`)}">${escape(topic.shortLabel)} overview</a>`;
+    const primaryLink=paper && paper.id!==project?.id ? `<a class="text-link" href="${sitePath(paper.detailPath)}">${paper.type==='progress'?'Project overview':'Featured study'}</a>` : '';
     qs('#topic-detail').innerHTML = `
       <div class="topic-header"><span class="topic-label">${escape(topic.label)}</span><span class="status">${escape(topic.status)}</span></div>
       <h3>${escape(topic.title)}</h3>
       ${topic.paragraphs.map(p=>`<p>${escape(p)}</p>`).join('')}
       <div class="topic-methods" aria-label="Research methods">${topic.methods.map(m=>`<span>${escape(m)}</span>`).join('')}</div>
-      <div class="topic-related">${projectLink}${areaLink}${primaryLink}</div>
+      <div class="topic-related">${areaLink}${projectLink}${primaryLink}</div>
       <p class="topic-connection">${escape(topic.connection)}</p>
-      ${topic.figure?`<figure class="topic-figure${topic.figure.scientific?' scientific':''}"><button type="button" class="expand-figure" aria-label="Enlarge research image: ${escape(topic.shortLabel)}"><img src="${sitePath(escape(topic.figure.src))}" alt="${escape(topic.figure.alt)}" loading="lazy"></button><figcaption>${topic.figure.status?`<p class="figure-source-label">${escape(topic.figure.status)}</p>`:''}${escape(topic.figure.caption)} <span>${topic.figure.guide?'Click to explore the figure.':'Click to enlarge.'}</span>${figureRightsMarkup(topic.figure)}</figcaption></figure>`:''}
+      ${topic.figure?`<figure class="topic-figure${topic.figure.scientific?' scientific':''}"><button type="button" class="expand-figure" aria-label="Enlarge research image: ${escape(topic.shortLabel)}"><img src="${sitePath(escape(topic.figure.previewSrc||topic.figure.src))}"${topic.figure.previewSrcSet?` srcset="${topic.figure.previewSrcSet.map(preview=>`${sitePath(escape(preview.src))} ${preview.width}w`).join(', ')}" sizes="(max-width: 800px) calc(100vw - 42px), 520px"`: ''} alt="${escape(topic.figure.alt)}" loading="lazy" decoding="async"></button><figcaption>${topic.figure.status?`<p class="figure-source-label">${escape(topic.figure.status)}</p>`:''}${escape(topic.figure.caption)} <span>${topic.figure.guide?'Click to explore the figure.':'Click to enlarge.'}</span>${figureRightsMarkup(topic.figure)}</figcaption></figure>`:''}
 `;
     qs('.expand-figure')?.addEventListener('click', () => openFigure({...topic,label:topic.figure.title||topic.label, figure:{...topic.figure,src:sitePath(topic.figure.src)}}));
     if (updateUrl) {
@@ -149,7 +149,7 @@
     const parent=button.closest('figure');
     const project=parent.hasAttribute('data-project-visual');
     const projectCaption=project?['.figure-source-label','.figure-description','.figure-interpretation','.figure-credit'].map(selector=>parent.querySelector(selector)?.textContent.trim()).filter(Boolean).join('\n\n'):'';
-    openFigure({label:button.dataset.figureTitle,figure:{...(published||{}),src:img.src,alt:img.alt,caption:projectCaption||published?.caption||parent.querySelector('figcaption').innerText.replace('Click to enlarge.','').trim(),projectPreview:project,creditUrl:parent.querySelector('.project-credit-link')?.href,contextSourceUrl:parent.querySelector('.project-source-link')?.href,contextSourceLabel:parent.querySelector('.project-source-link')?.textContent}});
+    openFigure({label:button.dataset.figureTitle,figure:{...(published||{}),src:published?sitePath(published.src):img.src,alt:img.alt,caption:projectCaption||published?.caption||parent.querySelector('figcaption').innerText.replace('Click to enlarge.','').trim(),projectPreview:project,creditUrl:parent.querySelector('.project-credit-link')?.href,contextSourceUrl:parent.querySelector('.project-source-link')?.href,contextSourceLabel:parent.querySelector('.project-source-link')?.textContent}});
   }));
 
   function openFigure(topic) {
@@ -221,22 +221,30 @@
   function renderPublications() {
     if (!qs('#publication-list')) return;
     const query=state.query.toLocaleLowerCase().trim();
-    const records=data.outputs.filter(p=>p.type===state.output&&(state.filter==='all'||p.tags.includes(state.filter))&&(!query||`${p.title} ${p.authors.join(' ')} ${p.journal||p.repository||''} ${p.year||''}`.toLocaleLowerCase().includes(query)));
-    qs('#publication-result').textContent=`${records.length} ${outputLabels[state.output]}${records.length===1?'':'s'}${state.filter==='all'?'':` · ${data.topics[state.filter].shortLabel}`}${query?' matching your search':''}`;
+    const matches=data.outputs.filter(p=>(state.filter==='all'||p.tags.includes(state.filter))&&(!query||[p.title,p.displayTitle,p.authors.join(' '),p.journal||p.repository,p.year,p.status,p.summary,...p.tags.map(tag=>data.topics[tag]?.shortLabel||tag)].join(' ').toLocaleLowerCase().includes(query)));
+    const records=matches.filter(p=>state.output==='all'||p.type===state.output);
+    Object.entries({all:'#all-count',article:'#article-count',dataset:'#data-count',progress:'#progress-count'}).forEach(([type,selector])=>{
+      const count=qs(selector);if(count)count.textContent=matches.filter(p=>type==='all'||p.type===type).length;
+    });
+    const scope=state.output==='all'?' across all output types':'';
+    qs('#publication-result').textContent=`${records.length} ${outputLabels[state.output]}${records.length===1?'':'s'}${scope}${state.filter==='all'?'':` · ${data.topics[state.filter].shortLabel}`}${query?' matching your search':''}`;
     qs('#publication-list').innerHTML=records.map(p=>{
       const citation=p.journal||p.repository||'';
       const detail=`${p.volume?` ${escape(p.volume)}${p.issue?`(${escape(p.issue)})`:''}`:''}${p.pages?`, ${escape(p.pages)}`:''}`;
       const openLink=p.openAccessUrl?`<a href="${escape(p.openAccessUrl)}" target="_blank" rel="noopener noreferrer">Open access</a>`:p.preprint?`<a href="${escape(p.preprint.url)}" target="_blank" rel="noopener noreferrer">Open preprint</a>`:'';
-      return `<article class="publication" id="${escape(p.id)}"><div class="publication-year">${p.year||'Ongoing'}</div><div>${p.type==='progress'?`<span class="publication-status">${escape(p.status)}</span>`:''}<h3><a href="${sitePath(p.detailPath)}" target="_blank" rel="noopener noreferrer">${escape(p.title)}</a></h3><p class="publication-authors">${authorMarkup(p.authors)}</p>${citation?`<p class="publication-citation"><em>${escape(citation)}</em>${detail}${p.onlineYear?` · Published online ${p.onlineYear}`:''}</p>`:''}${p.summary?`<p class="publication-summary">${escape(p.summary)}</p>`:''}${assessmentNote(p)}<div class="publication-actions"><a href="${sitePath(p.detailPath)}" target="_blank" rel="noopener noreferrer">${p.type==='article'?'Study overview':p.type==='dataset'?'Dataset details':'Project overview'}</a>${p.url?`<a href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">${p.type==='dataset'?'Data repository':'Journal article'}</a>`:''}${openLink}${p.pdfUrl?`<a href="${escape(p.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>`:''}${p.recordKind==='project'?'':`<button type="button" data-copy="${escape(p.id)}" aria-label="Copy citation for ${escape(p.title)}">Copy citation</button><button type="button" data-bib="${escape(p.id)}" aria-label="Download BibTeX for ${escape(p.title)}">BibTeX</button>`}</div></div></article>`;
+      const paired=byId.get(p.datasetId||p.studyId);
+      const pairedLink=paired?`<a href="${sitePath(paired.detailPath)}">${paired.type==='dataset'?'Associated data':paired.type==='progress'?'Associated project':'Associated study'}</a>`:'';
+      const statusLabel=p.type==='article'?'Journal article':p.status;
+      return `<article class="publication" id="${escape(p.id)}"><div class="publication-year">${p.year||'Ongoing'}</div><div><span class="publication-status">${escape(statusLabel)}</span><h3><a href="${sitePath(p.detailPath)}">${escape(p.displayTitle||p.title)}</a></h3><p class="publication-authors">${authorMarkup(p.authors)}</p>${citation?`<p class="publication-citation"><em>${escape(citation)}</em>${detail}${p.onlineYear?` · Published online ${p.onlineYear}`:''}</p>`:''}${p.summary?`<p class="publication-summary">${escape(p.summary)}</p>`:''}${assessmentNote(p)}<div class="publication-actions"><a href="${sitePath(p.detailPath)}">${p.type==='article'?'Study overview':p.type==='dataset'?'Dataset details':'Project overview'}</a>${pairedLink}${p.url?`<a href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">${p.type==='dataset'?'Data repository':'Journal article'}</a>`:''}${openLink}${p.pdfUrl?`<a href="${escape(p.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>`:''}${p.recordKind==='project'?'':`<button type="button" data-copy="${escape(p.id)}" aria-label="Copy citation for ${escape(p.title)}">Copy citation</button><button type="button" data-bib="${escape(p.id)}" aria-label="Download BibTeX for ${escape(p.title)}">BibTeX</button>`}</div></div></article>`;
     }).join('');
     if(!records.length){
-      const ongoing=state.output!=='progress'&&state.filter!=='all'&&data.outputs.some(p=>p.type==='progress'&&p.tags.includes(state.filter));
-      qs('#publication-list').innerHTML=`<div class="empty-results"><p>No ${outputLabels[state.output]}s match these filters.</p><button type="button" class="button secondary" id="clear-publication-filters">Clear filters</button>${ongoing?' <button type="button" class="button secondary" id="show-ongoing">Explore work in progress</button>':''}</div>`;
+      const otherMatches=state.output!=='all'&&matches.length;
+      qs('#publication-list').innerHTML=`<div class="empty-results"><p>No ${outputLabels[state.output]}s match these filters.</p><button type="button" class="button secondary" id="clear-publication-filters">Clear filters</button>${otherMatches?` <button type="button" class="button secondary" id="show-all-outputs">Show ${matches.length} matching ${matches.length===1?'result':'results'} across all outputs</button>`:''}</div>`;
       qs('#clear-publication-filters').addEventListener('click',()=>{state.filter='all';state.query='';qs('#publication-search').value='';syncPublicationControls();renderPublications();});
-      qs('#show-ongoing')?.addEventListener('click',()=>{state.output='progress';state.query='';qs('#publication-search').value='';syncPublicationControls();renderPublications();});
+      qs('#show-all-outputs')?.addEventListener('click',()=>{state.output='all';syncPublicationControls();renderPublications();});
     }
     const url=new URL(location.href);
-    for(const [key,value,defaultValue] of [['type',state.output,'article'],['topic',state.filter,'all'],['q',state.query,'']]) {
+    for(const [key,value,defaultValue] of [['type',state.output,query?'':'article'],['topic',state.filter,'all'],['q',state.query,'']]) {
       if(value===defaultValue)url.searchParams.delete(key);else url.searchParams.set(key,value);
     }
     try {history.replaceState(null,'',url);} catch {}
@@ -257,8 +265,11 @@
     });
   });
   qsa('[data-filter]').forEach(button=>button.addEventListener('click',()=>{state.filter=button.dataset.filter;syncPublicationControls();renderPublications();}));
-  qs('#publication-search')?.addEventListener('input',event=>{state.query=event.target.value;renderPublications();});
-  Object.entries({article:'#article-count',dataset:'#data-count',progress:'#progress-count'}).forEach(([type,selector])=>{if(qs(selector))qs(selector).textContent=data.outputs.filter(p=>p.type===type).length;});
+  qs('#publication-search')?.addEventListener('input',event=>{
+    state.query=event.target.value;
+    if(state.query.trim())state.output='all';
+    syncPublicationControls();renderPublications();
+  });
 
   function makeTerrain() {
     const svg=qs('svg#terrain'),NS='http://www.w3.org/2000/svg',n=25;
@@ -285,9 +296,12 @@
   const initialTopic=new URLSearchParams(location.search).get('topic');
   selectTopic(data.topics[initialTopic]?initialTopic:'mountains',false);
   const params=new URLSearchParams(location.search);
-  if(['article','dataset','progress'].includes(params.get('type')))state.output=params.get('type');
+  const requestedType=params.get('type');
+  const validType=['all','article','dataset','progress'].includes(requestedType);
+  if(validType)state.output=requestedType;
   if(data.topics[initialTopic])state.filter=initialTopic;
   state.query=params.get('q')||'';
+  if(state.query.trim()&&!validType)state.output='all';
   if(qs('#publication-search'))qs('#publication-search').value=state.query;
   syncPublicationControls();renderPublications();
 })();

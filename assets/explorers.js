@@ -193,7 +193,12 @@
     const expand = element('button','connection-figure-open');
     expand.type = 'button';
     expand.setAttribute('aria-label','Explore figure: '+figure.title);
-    const img = element('img'); img.src = root + figure.src; img.alt = figure.alt; img.width = figure.width; img.height = figure.height;
+    const img = element('img'); img.src = root + (figure.previewSrc || figure.src); img.alt = figure.alt; img.width = figure.width; img.height = figure.height;
+    if (figure.previewSrcSet) {
+      img.srcset = figure.previewSrcSet.map(preview => root + preview.src + ' ' + preview.width + 'w').join(', ');
+      img.sizes = '(max-width: 800px) calc(100vw - 68px), (max-width: 1200px) 580px, 450px';
+    }
+    img.loading = 'lazy'; img.decoding = 'async';
     expand.append(img,element('span','figure-enlarge','Explore figure'));
     expand.addEventListener('click',()=>launchFigure(connection.figureId));
     view.append(expand,figureCaption(figure));
@@ -202,7 +207,7 @@
     sources.append(element('p','eyebrow',connection.sourceIds.length>1?'The published studies':'The published study'));
     connection.sourceIds.forEach(id => {
       const paper = outputs.get(id);
-      sources.append(link(paper.title,root+paper.detailPath,true));
+      sources.append(link(paper.displayTitle || paper.title,root+paper.detailPath));
     });
     detail.append(sources);
     if (updateUrl) {
